@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSimulateScan = document.getElementById('btn-simulate-camera-scan');
     const inputQrManual = document.getElementById('input-qr-code-manual');
     const btnSubmitQrCode = document.getElementById('btn-submit-scanner-code');
+    const btnSwitchCamera = document.getElementById('btn-switch-camera');
 
     // Toast elements
     const scanToast = document.getElementById('scan-toast');
@@ -107,6 +108,7 @@ async function switchCamera() {
     
     showToast("Apenas uma câmera foi detectada neste dispositivo.");
 }
+    if (btnSwitchCamera) btnSwitchCamera.addEventListener('click', switchCamera);
 
     // Iniciar Câmera Nativa com elemento <video>
     async function startCamera() {
@@ -227,26 +229,26 @@ async function switchCamera() {
 
     // Consulta de status (Gera a caixa de feedback na tela)
     const performSearch = (plateValue, osValue = "") => {
-        const plate = plateValue || input.value.trim();
-        if (plate.length < 7) {
-            input.focus();
-            input.parentElement.classList.add('animate-pulse');
-            setTimeout(() => input.parentElement.classList.remove('animate-pulse'), 500);
-            return;
-        }
+    const rawPlate = plateValue || input.value;
+    const plate = rawPlate
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .substring(0, 7);
 
-        if (feedbackBadge) {
-            feedbackBadge.textContent = osValue ? `${plate} (${osValue})` : plate;
-        }
+    if (plate.length < 7) {
+        input.focus();
+        input.parentElement.classList.add("animate-pulse");
+        setTimeout(() => input.parentElement.classList.remove("animate-pulse"), 500);
+        return;
+    }
 
-        const statusTextElem = feedbackBox.querySelector('p.font-bold');
-        if (statusTextElem && osValue) {
-            statusTextElem.innerHTML = `Status Atual: Em Execução <br><span class="text-xs text-primary font-mono">Ordem de Serviço: ${osValue}</span>`;
-        }
+    const destino = osValue
+        ? `status.html?placa=${encodeURIComponent(plate)}&os=${encodeURIComponent(osValue)}`
+        : `status.html?placa=${encodeURIComponent(plate)}`;
 
-        feedbackBox.classList.remove('hidden');
-        feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    };
+    window.location.href = destino;
+};
 
     searchBtn.addEventListener('click', () => performSearch());
 
@@ -321,7 +323,6 @@ if (linkTermsFooter) linkTermsFooter.onclick = openPrivacy;
 if (btnClosePrivacy) btnClosePrivacy.onclick = () => modalPrivacy.classList.add('hidden');
 if (btnModalPrivacyOk) btnModalPrivacyOk.onclick = () => modalPrivacy.classList.add('hidden');
 
-if (btnSwitchCamera) btnSwitchCamera.addEventListener('click', switchCamera);
 
 // Botão "Voltar ao topo"
 window.addEventListener('scroll', () => {
