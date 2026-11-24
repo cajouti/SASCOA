@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/> 
+<title>SASCOA — Painel Operacional</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="tailwind.config.js"></script>
+<!-- OVERLAY DE BLOQUEIO POR PIN (Acesso Restrito • Equipe da Oficina) -->
+<!-- Fundo 100% preto sólido sem desfoque (bg-black, #000000, totalmente opaco, sem backdrop-blur) -->
+<div class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 bg-black overflow-y-auto transition-all duration-300" id="pin-lock-overlay" style="background-color: #000000;">
+<!-- Estampa decorativa temática automotiva em linhas finas claras (branco / azul claro com suave opacidade) e animação contínua -->
+<div class="absolute inset-0 pointer-events-none select-none overflow-hidden">
+<!-- Padrão 1 (Topo Esquerdo) -->
+<div class="absolute -top-10 -left-10 w-96 h-96 animate-drift-1 text-blue-200/20" style="color: rgba(147, 197, 253, 0.18);">
+<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 100 100">
+<path d="M5 58 C15 57 20 48 35 46 C45 44 60 44 72 48 C80 50 88 56 95 58 C95 65 92 68 85 68 C85 62 77 62 77 68 L32 68 C32 62 24 62 24 68 L10 68 C6 68 5 63 5 58 Z"></path>
+<circle cx="28" cy="68" r="6"></circle>
+<circle cx="81" cy="68" r="6"></circle>
+<path d="M15 15 L35 35 M20 12 L24 16 L20 20 L16 16 Z"></path>
+<path d="M35 15 L15 35 M30 12 L26 16 L30 20 L34 16 Z"></path>
+</svg>
+</div>
+<!-- Padrão 2 (Topo Direito - Engrenagens, Velocímetro e Pistão) -->
+<div class="absolute top-12 -right-12 w-80 h-80 animate-drift-2 text-white/15" style="color: rgba(255, 255, 255, 0.16);">
+<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.4" viewbox="0 0 100 100">
+<circle cx="55" cy="45" r="26" stroke-dasharray="6 4"></circle>
+<circle cx="55" cy="45" r="14"></circle>
+<circle cx="55" cy="45" r="5"></circle>
+<path d="M15 75 A 25 25 0 1 1 50 75"></path>
+<line stroke-width="2" x1="32.5" x2="44" y1="62" y2="50"></line>
+<circle cx="32.5" cy="62" fill="currentColor" r="2.5"></circle>
+<rect height="20" rx="2" width="14" x="75" y="15"></rect>
+<line stroke-width="2" x1="82" x2="82" y1="35" y2="60"></line>
+<circle cx="82" cy="63" r="3"></circle>
+</svg>
+</div>
+<!-- Padrão 3 (Inferior Esquerdo - Ferramentas e Manômetros) -->
+<div class="absolute -bottom-12 left-10 w-96 h-96 animate-drift-3 text-blue-300/15" style="color: rgba(147, 197, 253, 0.15);">
+<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.3" viewbox="0 0 100 100">
+<path d="M20 70 L45 45 M40 40 C43 35 48 35 52 38 L48 42 L52 46 L48 50 C45 49 42 45 40 40 Z"></path>
+<path d="M45 75 Q 55 60 70 60 L 85 60 Q 95 60 100 75 Z"></path>
+<circle cx="58" cy="77" r="7"></circle>
+<circle cx="92" cy="77" r="7"></circle>
+</svg>
+</div>
+<!-- Padrão 4 (Inferior Direito - Engrenagem secundária e chaves) -->
+<div class="absolute -bottom-8 -right-8 w-72 h-72 animate-drift-1 text-white/15" style="color: rgba(255, 255, 255, 0.14);">
+<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.4" viewbox="0 0 100 100">
+<circle cx="60" cy="60" r="32" stroke-dasharray="7 3"></circle>
+<circle cx="60" cy="60" r="16"></circle>
+<line x1="20" x2="50" y1="80" y2="50"></line>
+<rect height="8" rx="1" width="8" x="15" y="75"></rect>
+</svg>
+</div>
+</div>
+<!-- Identidade da marca no Topo (posicionado diretamente acima do cartão central sobre o fundo preto) -->
+<div class="relative z-10 flex flex-col items-center text-center mb-6 max-w-md px-4 cursor-pointer" onclick="window.location.href='index.html'">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-lg shrink-0">
+<span class="material-symbols-outlined text-white text-[28px]">directions_car</span>
+</div>
+<div class="flex flex-col text-left">
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-3xl font-extrabold tracking-tight text-white leading-none">SASCOA</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-primary text-white uppercase tracking-wider">Oficina</span>
+</div>
+</div>
+</div>
+<p class="font-label-sm text-xs text-slate-300 font-medium leading-snug max-w-sm">Sistema de Acompanhamento de Serviço para Clientes de Oficina Automotiva</p>
+</div>
+<!-- Cartão Central de Autenticação por PIN -->
+<div class="relative z-10 bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200/80 p-6 sm:p-8 flex flex-col items-center text-center transform scale-100 transition-all duration-300" id="pin-modal-card">
+<!-- Tag estilizada e Ícone de Cadeado -->
+<div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-xs font-semibold mb-3.5">
+<span class="material-symbols-outlined text-[15px]">shield</span>
+<span>Acesso Restrito • Equipe da Oficina</span>
+</div>
+<div class="w-12 h-12 rounded-full bg-blue-50 text-primary flex items-center justify-center mb-2 shadow-xs">
+<span class="material-symbols-outlined text-[26px]">lock</span>
+</div>
+<h2 class="font-headline-lg text-2xl font-bold text-on-surface tracking-tight leading-tight">
+      Acesso Restrito da Oficina
+    </h2>
+<p class="font-label-sm text-sm text-on-surface-variant mt-1.5 max-w-xs leading-normal">
+      Digite o PIN numérico de funcionário ou proprietário para liberar o painel.
+    </p>
+<!-- Indicador Visual das Células de PIN (Dígitos Mascarados) -->
+<div class="flex items-center justify-center gap-3.5 my-4">
+<div class="w-4 h-4 rounded-full border-2 border-outline-variant bg-surface transition-all" id="pin-dot-0"></div>
+<div class="w-4 h-4 rounded-full border-2 border-outline-variant bg-surface transition-all" id="pin-dot-1"></div>
+<div class="w-4 h-4 rounded-full border-2 border-outline-variant bg-surface transition-all" id="pin-dot-2"></div>
+<div class="w-4 h-4 rounded-full border-2 border-outline-variant bg-surface transition-all" id="pin-dot-3"></div>
+</div>
+<!-- Input Oculto mas Acessível para Teclado Físico -->
+<input autocomplete="off" class="opacity-0 absolute -z-10 w-0 h-0" id="pin-input" inputmode="numeric" maxlength="6" pattern="[0-9]*" type="password"/>
+<!-- Mensagem de Erro Discreta -->
+<div class="h-5 flex items-center justify-center font-label-sm text-sm text-error font-medium mb-2 transition-all opacity-0" id="pin-feedback">
+<span class="material-symbols-outlined text-[16px] mr-1">error</span>
+<span>PIN incorreto. Tente novamente.</span>
+</div>
+<!-- Teclado Numérico Virtual (1 a 9, C, 0, e Backspace) -->
+<div class="grid grid-cols-3 gap-2.5 w-full max-w-[270px] mb-4">
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="1" type="button">1</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="2" type="button">2</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="3" type="button">3</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="4" type="button">4</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="5" type="button">5</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="6" type="button">6</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="7" type="button">7</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="8" type="button">8</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="9" type="button">9</button>
+<button class="pin-key-clear h-11 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-xs font-bold active:scale-95 transition-all cursor-pointer" title="Limpar" type="button">C</button>
+<button class="pin-key h-11 rounded-xl bg-surface-container-low hover:bg-surface-container font-headline-lg text-lg font-bold text-on-surface active:scale-95 transition-all shadow-xs cursor-pointer" data-key="0" type="button">0</button>
+<button class="pin-key-backspace h-11 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-all cursor-pointer" title="Apagar" type="button">
+<span class="material-symbols-outlined text-[20px]">backspace</span>
+</button>
+</div>
+<!-- Botão Principal 'Desbloquear Painel' -->
+<button class="w-full py-2.5 px-4 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-sm text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer" id="btn-unlock-panel" type="button">
+<span class="material-symbols-outlined text-[18px]">lock_open</span>
+<span>Desbloquear Painel</span>
+</button>
+<!-- Dica Demonstrativa e Link Voltar -->
+<div class="mt-4 flex flex-col items-center gap-1.5 w-full pt-3 border-t border-outline-variant/30">
+<span class="font-label-sm text-[11px] text-outline">
+        PIN padrão de demonstração: <strong class="text-primary font-mono font-bold">1234</strong>
+</span>
+<a class="inline-flex items-center gap-1 font-label-sm text-xs text-on-surface-variant hover:text-primary transition-colors py-1 cursor-pointer" onclick="window.location.href='index.html'">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>← Voltar para Consulta Pública</span>
+</a>
+</div>
+</div>
+</div>
+<!-- CABEÇALHO DO PAINEL OPERACIONAL: bg-blue-50/90 backdrop-blur-md border-b border-blue-200 -->
+<header class="fixed top-0 w-full z-40 bg-blue-50/90 backdrop-blur-md border-b border-blue-200">
+<div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-space-md">
+<!-- Identidade à Esquerda -->
+<div class="flex items-center gap-space-md min-w-0 cursor-pointer" onclick="window.location.href='index.html'" title="Ir para Tela Inicial">
+<div class="w-11 h-11 rounded-xl bg-primary flex items-center justify-center shadow-[0_1px_8px_rgba(0,0,0,0.06)] shrink-0">
+<span class="material-symbols-outlined text-white text-[24px]">directions_car</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-lg font-bold tracking-tight text-primary leading-none">SASCOA</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-xs font-semibold">Acesso Interno • Pátio</span>
+</div>
+<span class="hidden lg:block font-label-sm text-xs text-on-surface-variant truncate mt-0.5">Sistema de Acompanhamento de Serviço para Clientes de Oficina Automotiva</span>
+</div>
+</div>
+<!-- Navegação Rápida, Busca e Ações à Direita -->
+<div class="flex items-center gap-space-sm shrink-0">
+<!-- Botão de Navegação: Tela Inicial -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg font-label-sm text-xs font-medium border border-outline-variant/60 shadow-xs transition-colors cursor-pointer" onclick="window.location.href='index.html'" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">home</span>
+<span class="hidden sm:inline">Tela Inicial</span>
+</button>
+<!-- Botão de Navegação: Tela de Status -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg font-label-sm text-xs font-medium border border-outline-variant/60 shadow-xs transition-colors cursor-pointer" onclick="irParaTelaStatus(document.getElementById('header-plate-search')?.value || document.getElementById('quick-plate-search')?.value || '')" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">assignment</span>
+<span class="hidden sm:inline">Tela de Status</span>
+</button>
+<!-- Campo de Busca Rápida por Placa (Mercosul) -->
+<div class="hidden md:flex items-center relative w-48 lg:w-56">
+<span class="material-symbols-outlined absolute left-2.5 text-outline text-[18px] pointer-events-none">search</span>
+<input class="w-full pl-8 pr-2.5 py-1.5 bg-surface-container-lowest rounded-lg border border-outline-variant font-label-sm text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary transition-colors uppercase font-mono" id="header-plate-search" placeholder="Buscar placa..." type="text"/>
+</div>
+<!-- Botão Discreto 'Bloquear Painel' -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface rounded-lg font-label-sm text-xs font-medium border border-outline-variant/60 shadow-xs transition-colors cursor-pointer" id="btn-lock-header" title="Bloquear painel imediatamente" type="button">
+<span class="material-symbols-outlined text-[18px] text-error">lock</span>
+<span class="hidden lg:inline">Bloquear Painel</span>
+</button>
+<!-- Botão Principal Azul + Novo Veículo / O.S. -->
+<button class="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-sm text-xs font-semibold shadow-xs transition-colors cursor-pointer" id="btn-open-modal-header" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span class="hidden sm:inline">+ Novo Veículo / O.S.</span>
+<span class="sm:hidden">+ O.S.</span>
+</button>
+</div>
+</div>
+</header>
+<main class="w-full pt-24 bg-background max-w-7xl mx-auto px-6 lg:px-12 flex-1">
+<div class="flex flex-col w-full pb-space-xl">
+<!-- Feedback Toast Container (Fixed Floating Element) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm px-space-md py-space-sm bg-inverse-surface text-inverse-on-surface rounded-lg shadow-xl" id="toast-notification">
+<span class="material-symbols-outlined text-green-400 text-[20px]" id="toast-icon">check_circle</span>
+<span class="font-label-sm text-label-sm" id="toast-message">Dados sincronizados com o servidor / MongoDB Atlas com sucesso!</span>
+</div>
+<!-- Sub-header Operacional / Action Bar -->
+<section class="flex flex-col gap-space-md py-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-lg text-body-md font-bold tracking-tight text-on-surface">Painel Operacional do Pátio</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">sensors</span> Acesso Interno • Pátio
+</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+Monitoramento em tempo real de veículos em serviço, controle de gargalos de tempo e decisões orçamentárias registradas no MongoDB Atlas / FastAPI.
+</p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 flex-wrap sm:flex-nowrap">
+<button class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs px-space-md py-2.5 bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-sm text-label-sm font-semibold shadow-sm transition-colors cursor-pointer" id="btn-open-modal" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>+ Novo Veículo / O.S.</span>
+</button>
+</div>
+</div>
+<!-- Barra de Filtros e Busca Local -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md p-space-sm bg-surface-container-low rounded-xl">
+<!-- Filtros por Status -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="filter-container">
+<button class="filter-btn active-filter px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-medium bg-primary text-on-primary shadow-sm transition-all whitespace-nowrap" data-filter="all" type="button">
+Todos (<span id="count-all">4</span>)
+</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all whitespace-nowrap" data-filter="analise" type="button">
+Em Análise (<span id="count-analise">1</span>)
+</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all whitespace-nowrap" data-filter="oficina" type="button">
+Na Oficina (<span id="count-oficina">1</span>)
+</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all whitespace-nowrap" data-filter="pecas" type="button">
+Aguardando Peças (<span id="count-pecas">1</span>)
+</button>
+<button class="filter-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all whitespace-nowrap" data-filter="pronto" type="button">
+Pronto para Retirada (<span id="count-pronto">1</span>)
+</button>
+</div>
+<!-- Input de Busca Rápida -->
+<div class="relative w-full md:w-72 shrink-0">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">search</span>
+<input class="w-full pl-9 pr-space-md py-1.5 bg-surface-container-lowest rounded-lg font-label-sm text-label-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary uppercase transition-all font-mono" id="quick-plate-search" placeholder="Buscar por placa (ex: BRA2E19)..." type="text"/>
+</div>
+</div>
+</section>
+<!-- Métricas do Pátio & Centro de Alerta de Ociosidade (> 4h em espera) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md my-space-sm">
+<!-- Bloco de Mini Métricas Rápidas -->
+<div class="lg:col-span-4 grid grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-outline-variant/30">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm font-medium">Veículos no Pátio</span>
+<span class="material-symbols-outlined text-[20px] text-primary">local_parking</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-lg text-body-md font-bold text-on-surface text-2xl" id="metric-total">4</span>
+<span class="font-label-sm text-label-sm text-outline">em box/pátio</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-error/20">
+<div class="flex items-center justify-between text-error">
+<span class="font-label-sm text-label-sm font-medium">Alertas Críticos</span>
+<span class="material-symbols-outlined text-[20px] animate-pulse">timer</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-lg text-body-md font-bold text-error text-2xl" id="metric-idle">2</span>
+<span class="font-label-sm text-label-sm text-error">&gt; 4h parados</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-outline-variant/30">
+<div class="flex items-center justify-between text-tertiary">
+<span class="font-label-sm text-label-sm font-medium">Aprovações</span>
+<span class="material-symbols-outlined text-[20px]">assignment_late</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-lg text-body-md font-bold text-tertiary text-2xl">1</span>
+<span class="font-label-sm text-label-sm text-outline">pendente</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between border border-outline-variant/30">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm font-medium">Liberados Hoje</span>
+<span class="material-symbols-outlined text-[20px] text-primary">task_alt</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-lg text-body-md font-bold text-on-surface text-2xl">3</span>
+<span class="font-label-sm text-label-sm text-outline">entregues</span>
+</div>
+</div>
+</div>
+<!-- Centro de Alerta de Ociosidade (> 4h em espera com badge pulsante e botão de salto rápido) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between border border-outline-variant/30">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+<div class="flex items-center gap-space-xs">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-error"></span>
+</span>
+<h2 class="font-label-sm text-label-sm font-bold text-error uppercase tracking-wider">
+Alerta de Ociosidade (&gt; 4h em espera sem movimentação)
+</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline hidden sm:inline-block">2 veículos exigem ação do encarregado</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm pt-2">
+<!-- Alerta 1: Honda Civic ABC-1D23 -->
+<div class="bg-error-container/40 border border-error/20 p-space-sm rounded-lg flex items-center justify-between gap-space-sm transition-all hover:bg-error-container/60">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-error text-[24px] shrink-0">hourglass_bottom</span>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-bold text-on-surface font-mono">ABC-1D23</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Honda Civic</span>
+</div>
+<span class="font-label-sm text-label-sm text-error font-medium truncate">Parado há 4h 35min em 'Aguardando Peças'</span>
+</div>
+</div>
+<button class="shrink-0 px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold rounded shadow-xs cursor-pointer whitespace-nowrap transition-colors" onclick="focusCard('card-abc1d23')" type="button">
+Ver Cartão ➔
+</button>
+</div>
+<!-- Alerta 2: Toyota Corolla RTS-9A88 -->
+<div class="bg-error-container/40 border border-error/20 p-space-sm rounded-lg flex items-center justify-between gap-space-sm transition-all hover:bg-error-container/60">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-error text-[24px] shrink-0">build_circle</span>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-bold text-on-surface font-mono">RTS-9A88</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Toyota Corolla</span>
+</div>
+<span class="font-label-sm text-label-sm text-error font-medium truncate">Parado há 5h 10min em 'Em Análise'</span>
+</div>
+</div>
+<button class="shrink-0 px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold rounded shadow-xs cursor-pointer whitespace-nowrap transition-colors" onclick="focusCard('card-rts9a88')" type="button">
+Ver Cartão ➔
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- GRADE DE VEÍCULOS ATIVOS NO PÁTIO (Renderizado e sincronizado dinamicamente via JS e SASCOA_OS_DATABASE) -->
+<section class="grid grid-cols-1 xl:grid-cols-2 gap-space-lg mt-space-md" id="cards-container">
+<!-- Os cartões de veículos são carregados e sincronizados com persistência nesta área -->
+</section>
+<!-- Modal Interativo: "Vincular Novo Veículo e Proprietário" -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-200" id="new-vehicle-modal">
+<div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl shadow-xl flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-transform duration-200" id="modal-content">
+<!-- Cabeçalho do Modal -->
+<div class="flex items-start justify-between p-space-lg bg-surface-container-low border-b border-outline-variant/30">
+<div class="flex flex-col min-w-0 pr-space-md">
+<div class="flex items-center gap-space-xs text-primary mb-1">
+<span class="material-symbols-outlined text-[24px]">assignment_add</span>
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">Entrada no Pátio</span>
+</div>
+<h2 class="font-headline-lg text-body-md font-bold text-on-surface leading-tight">
+Vincular Novo Veículo e Proprietário à Oficina
+</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">
+Cadastre a entrada rápida no pátio para sincronização e acompanhamento online pelo cliente.
+</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors cursor-pointer shrink-0" id="btn-close-modal" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Formulário do Modal -->
+<form class="p-space-lg overflow-y-auto flex flex-col gap-space-md flex-1" id="new-vehicle-form">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Placa do Veículo -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-plate">Placa do Veículo *</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">directions_car</span>
+<input class="w-full pl-9 pr-space-md py-2 bg-surface-container-low rounded-lg font-mono font-bold text-body-md text-on-surface uppercase focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-plate" maxlength="7" placeholder="ABC1D23" required="" type="text"/>
+</div>
+<span class="font-label-sm text-[11px] text-outline">Padrão Mercosul (7 caracteres alfanuméricos)</span>
+</div>
+<!-- Modelo do Veículo -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-model">Modelo do Veículo *</label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-model" placeholder="ex: Fiat Pulse 1.3 Drive" required="" type="text"/>
+<span class="font-label-sm text-[11px] text-outline">Marca, modelo, versão e ano aproximado</span>
+</div>
+<!-- Nome do Proprietário -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-first-name">Nome do Proprietário *</label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-first-name" placeholder="ex: Lucas" required="" type="text"/>
+</div>
+<!-- Sobrenome do Proprietário -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-last-name">Sobrenome do Proprietário *</label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-last-name" placeholder="ex: Ferreira" required="" type="text"/>
+</div>
+<!-- CPF do Proprietário -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-cpf">CPF do Proprietário *</label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-mono font-medium text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-cpf" maxlength="14" placeholder="000.000.000-00" required="" type="text"/>
+<span class="font-label-sm text-[11px] text-outline">Necessário para login seguro do cliente</span>
+</div>
+<!-- Data de Nascimento -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-dob">Data de Nascimento *</label>
+<input class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-dob" required="" type="date"/>
+</div>
+</div>
+<!-- Etapa Inicial -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-initial-status">Etapa Inicial no Pátio</label>
+<select class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary border border-outline-variant/40" id="form-initial-status">
+<option selected="" value="analise">Em Análise (Padrão de Recepção)</option>
+<option value="oficina">Na Oficina (Serviço Imediato)</option>
+<option value="pecas">Aguardando Peças</option>
+<option value="pronto">Pronto para Retirada</option>
+</select>
+</div>
+<!-- Descrição Inicial / Reclamação -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="form-complaint">Descrição Inicial / Reclamação do Cliente *</label>
+<textarea class="w-full px-space-md py-2 bg-surface-container-low rounded-lg font-label-sm text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary resize-none border border-outline-variant/40" id="form-complaint" placeholder="Descreva os sintomas relatados pelo condutor, avarias aparentes ou solicitação do plano de revisão preventiva..." required="" rows="3"></textarea>
+</div>
+<!-- Rodapé do Modal -->
+<div class="flex items-center justify-end gap-space-sm pt-space-sm border-t border-outline-variant/30">
+<button class="px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium rounded-lg transition-colors cursor-pointer" id="btn-cancel-modal" type="button">
+Cancelar
+</button>
+<button class="px-space-lg py-2 bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold rounded-lg shadow-sm transition-colors cursor-pointer flex items-center gap-1.5" type="submit">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+Cadastrar no Pátio e Gerar O.S.
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Modal Secundário: Visualização de QR Code -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-200" id="qr-modal">
+<div class="bg-surface-container-lowest w-full max-w-sm rounded-2xl shadow-xl p-space-lg flex flex-col items-center text-center transform scale-95 transition-transform duration-200 border border-outline-variant/40" id="qr-modal-content">
+<div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mb-space-sm">
+<span class="material-symbols-outlined text-[28px]">qr_code_2</span>
+</div>
+<h3 class="font-headline-lg text-body-md font-bold text-on-surface" id="qr-vehicle-plate">ABC1D23</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="qr-vehicle-model">Honda Civic EXL</p>
+<p class="font-label-sm text-[11px] text-primary font-mono font-semibold" id="qr-os-number">O.S. #2026-089</p>
+<div class="my-space-md p-4 bg-white rounded-xl shadow-xs border border-outline-variant/30">
+<svg class="w-44 h-44 text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<rect fill="#181c22" height="30" rx="3" width="30" x="0" y="0"></rect>
+<rect fill="#ffffff" height="20" width="20" x="5" y="5"></rect>
+<rect fill="#181c22" height="10" width="10" x="10" y="10"></rect>
+<rect fill="#181c22" height="30" rx="3" width="30" x="70" y="0"></rect>
+<rect fill="#ffffff" height="20" width="20" x="75" y="5"></rect>
+<rect fill="#181c22" height="10" width="10" x="80" y="10"></rect>
+<rect fill="#181c22" height="30" rx="3" width="30" x="0" y="70"></rect>
+<rect fill="#ffffff" height="20" width="20" x="5" y="75"></rect>
+<rect fill="#181c22" height="10" width="10" x="10" y="80"></rect>
+<rect fill="#181c22" height="14" width="6" x="36" y="8"></rect>
+<rect fill="#181c22" height="6" width="8" x="48" y="4"></rect>
+<rect fill="#181c22" height="6" width="14" x="44" y="18"></rect>
+<rect fill="#181c22" height="6" width="14" x="8" y="38"></rect>
+<rect fill="#181c22" height="10" width="6" x="16" y="52"></rect>
+<rect fill="#005cb8" height="24" rx="2" width="24" x="38" y="38"></rect>
+<rect fill="#ffffff" height="12" width="12" x="44" y="44"></rect>
+<rect fill="#181c22" height="6" width="10" x="68" y="38"></rect>
+<rect fill="#181c22" height="8" width="10" x="84" y="44"></rect>
+<rect fill="#181c22" height="6" width="20" x="74" y="58"></rect>
+<rect fill="#181c22" height="22" width="8" x="38" y="72"></rect>
+<rect fill="#181c22" height="6" width="12" x="54" y="78"></rect>
+<rect fill="#181c22" height="12" width="8" x="72" y="82"></rect>
+<rect fill="#181c22" height="20" width="8" x="86" y="74"></rect>
+</svg>
+</div>
+<p class="font-label-sm text-[12px] text-on-surface-variant max-w-xs mb-space-md">
+Imprima e anexe na ordem de serviço física ou envie para leitura direta do cliente.
+</p>
+<button class="w-full py-2 bg-primary text-on-primary rounded-lg font-label-sm text-label-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer" onclick="closeQrModal()" type="button">
+Fechar Janela
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- RODAPÉ DO SISTEMA: bg-blue-50/90 border-t border-blue-200 -->
+<footer class="w-full bg-blue-50/90 border-t border-blue-200 mt-auto py-space-xl">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left">
+<!-- Texto à Esquerda -->
+<div class="flex flex-col gap-1">
+<p class="font-label-sm text-sm text-on-surface-variant">
+Plataforma SASCOA • © 2026 SASCOA • Todos os direitos reservados.
+</p>
+<span class="font-label-sm text-xs text-outline">Sistema de Acompanhamento de Serviço para Clientes de Oficina Automotiva</span>
+</div>
+<!-- Links e Contato à Direita -->
+<div class="flex flex-wrap items-center justify-center md:justify-end gap-x-6 gap-y-2 font-label-sm text-sm text-on-surface-variant">
+<a class="text-primary hover:underline flex items-center gap-1.5 font-medium" href="mailto:contatosascoa@gmail.com">
+<span class="material-symbols-outlined text-[16px]">mail</span>
+<span>contatosascoa@gmail.com</span>
+</a>
+<a class="hover:text-primary transition-colors" href="#">Política de Privacidade (LGPD)</a>
+<a class="hover:text-primary transition-colors" href="#">Termos de Uso</a>
+</div>
+</div>
+</footer>
+<script src="painel.js"></script>
+</body></html>

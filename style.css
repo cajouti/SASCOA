@@ -39,3 +39,17 @@
 .animate-flash {
   animation: flashSuccess 0.45s ease-out forwards;
 }
+
+ @keyframes driftSlow {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-16px) rotate(4deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+  @keyframes driftSlowAlt {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(14px) rotate(-3deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+  .animate-drift-1 { animation: driftSlow 18s ease-in-out infinite; }
+  .animate-drift-2 { animation: driftSlowAlt 22s ease-in-out infinite; }
+  .animate-drift-3 { animation: driftSlow 25s ease-in-out infinite reverse; }
