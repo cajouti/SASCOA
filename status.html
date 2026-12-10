@@ -1,0 +1,967 @@
+<!doctype html>
+
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_standard" name="shell-type" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="tailwind.statusconfig.js"></script>
+  </head>
+  <body
+    class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col justify-between"
+  >
+    <header
+      class="fixed top-0 left-0 w-full z-50 bg-secondary-fixed/30 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+    >
+      <div
+        class="h-20 w-full px-gutter max-w-7xl mx-auto flex items-center justify-between gap-space-md"
+      >
+        <div class="flex items-center gap-space-md">
+          <div
+            class="w-11 h-11 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm shrink-0"
+          >
+            <span class="material-symbols-outlined text-[24px]"
+              >directions_car</span
+            >
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-space-sm flex-wrap">
+              <span
+                class="font-headline-lg text-body-md font-bold text-primary tracking-tight"
+                >SASCOA</span
+              ><span
+                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-primary-fixed text-on-primary-fixed"
+                >Status do Veículo • Consulta do Cliente</span
+              >
+            </div>
+            <span
+              class="hidden md:block text-[11px] text-on-surface-variant leading-tight truncate max-w-sm lg:max-w-md"
+              >Sistema de Acompanhamento de Serviço para Clientes de Oficina
+              Automotiva</span
+            >
+          </div>
+        </div>
+        <div class="flex items-center gap-space-sm">
+          <nav
+            class="flex items-center gap-space-sm"
+            data-active-classes="bg-primary text-on-primary font-medium rounded-lg"
+          >
+            <a
+              class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors text-label-sm font-label-sm"
+              data-path="consulta"
+              href="index.html"
+              ><span class="material-symbols-outlined text-[18px]">search</span
+              ><span class="hidden sm:inline">Nova Consulta</span></a
+            ><a
+              class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors text-label-sm font-label-sm"
+              data-path="painel"
+              href="painel.html"
+              ><span class="material-symbols-outlined text-[18px]">lock</span
+              ><span class="hidden sm:inline">Acesso Oficina</span></a
+            >
+          </nav>
+          <button
+            class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center"
+            onclick="window.location.reload()"
+            title="Atualizar Dados"
+            type="button"
+          >
+            <span class="material-symbols-outlined text-[20px]">refresh</span>
+          </button>
+          <div
+            class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-outlined text-on-primary text-[18px]"
+              >person</span
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="w-full pt-20 bg-surface flex-1">
+      <div class="flex flex-col w-full">
+        <!-- Toast Notification Container -->
+        <div
+          class="fixed top-24 right-4 z-50 flex flex-col gap-space-sm pointer-events-none transition-all duration-300"
+          id="toast-container"
+        ></div>
+        <!-- Quick Switcher Bar -->
+        <section class="w-full bg-surface-container-low py-space-sm shadow-sm">
+          <div
+            class="max-w-7xl mx-auto px-gutter flex flex-col md:flex-row items-center justify-between gap-space-md"
+          >
+            <div
+              class="flex items-center gap-space-sm text-on-surface-variant text-label-sm font-label-sm"
+            >
+              <a
+                class="flex items-center gap-1 hover:text-primary transition-colors"
+                href="index.html"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >arrow_back</span
+                >
+                <span>Voltar para Início</span>
+              </a>
+              <span class="text-outline-variant">•</span>
+              <span class="flex items-center gap-1 text-primary font-medium">
+                <span
+                  class="w-2 h-2 rounded-full bg-primary animate-ping"
+                ></span>
+                Painel de Visualização do Cliente
+              </span>
+            </div>
+            <!-- Quick Plate Search -->
+            <form
+              class="flex items-center gap-space-xs w-full md:w-auto"
+              id="form-quick-search"
+            >
+              <div class="relative flex-1 md:w-64">
+                <span
+                  class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]"
+                  >search</span
+                >
+                <input
+                  class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface text-label-sm font-label-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                  id="input-quick-plate"
+                  maxlength="8"
+                  placeholder="Consultar outra placa (ex: JKS4F55)"
+                  type="text"
+                />
+              </div>
+              <button
+                class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-sm font-label-sm font-medium transition-colors shadow-sm flex items-center gap-1 shrink-0"
+                type="submit"
+              >
+                <span>Buscar</span>
+                <span class="material-symbols-outlined text-[16px]"
+                  >arrow_forward</span
+                >
+              </button>
+            </form>
+          </div>
+        </section>
+        <!-- Main Work Area -->
+        <div
+          class="w-full max-w-7xl mx-auto px-gutter py-space-lg flex flex-col gap-space-lg"
+        >
+          <!-- TOP BENTO: Vehicle Badge, LGPD & Last Updated -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Card 1: Mercosul Plate & Vehicle Header (8 cols) -->
+            <div
+              class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md"
+            >
+              <div
+                class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md"
+              >
+                <div class="flex items-start gap-space-md">
+                  <!-- Mercosul Plate Render -->
+                  <div
+                    class="flex flex-col shrink-0 shadow-md rounded overflow-hidden select-none bg-white"
+                    style="width: 140px"
+                  >
+                    <!-- Blue Band -->
+                    <div
+                      class="bg-[#003399] px-2 py-0.5 flex items-center justify-between text-white"
+                      style="height: 22px"
+                    >
+                      <span
+                        class="text-[9px] font-black tracking-widest uppercase"
+                        >BRASIL</span
+                      >
+                      <div
+                        class="w-3.5 h-2.5 bg-[#009b3a] flex items-center justify-center rounded-[1px] relative overflow-hidden"
+                      >
+                        <div
+                          class="w-2 h-1.5 bg-[#fedf00] rotate-45 flex items-center justify-center"
+                        >
+                          <div class="w-1 h-1 bg-[#002776] rounded-full"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Plate Characters -->
+                    <div class="bg-white py-1 flex items-center justify-center">
+                      <span
+                        class="font-headline-lg text-body-md font-bold text-black tracking-widest"
+                        id="plate-display"
+                        >JKS4F55</span
+                      >
+                    </div>
+                  </div>
+                  <!-- Vehicle Identification -->
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-space-xs flex-wrap">
+                      <span
+                        class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed font-bold tracking-tight"
+                        id="os-badge"
+                        >O.S. #2026-085</span
+                      >
+                      <span
+                        class="text-label-sm font-label-sm text-on-surface-variant font-medium"
+                        id="vehicle-year"
+                        >Ano 2022/2023</span
+                      >
+                    </div>
+                    <h1
+                      class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-0.5"
+                      id="vehicle-title"
+                    >
+                      Jeep Compass Longitude T270
+                    </h1>
+                    <p
+                      class="font-body-md text-on-surface-variant text-label-sm font-label-sm mt-0.5 flex items-center gap-1"
+                      id="vehicle-client-name"
+                    >
+                      <span class="material-symbols-outlined text-[16px]"
+                        >person</span
+                      >
+                      Cliente:
+                      <strong class="text-on-surface"
+                        >Roberto Almeida S.</strong
+                      >
+                    </p>
+                  </div>
+                </div>
+                <!-- Live Status Tag -->
+                <div
+                  class="flex sm:flex-col items-end justify-between sm:justify-start gap-1"
+                >
+                  <span
+                    class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold"
+                    >Situação Geral</span
+                  >
+                  <div
+                    class="px-3 py-1 rounded-full text-label-sm font-label-sm font-semibold bg-tertiary-fixed text-on-tertiary-fixed flex items-center gap-1.5 shadow-sm"
+                    id="status-pill"
+                  >
+                    <span
+                      class="w-2 h-2 rounded-full bg-tertiary animate-pulse"
+                    ></span>
+                    <span id="status-pill-text">Aguardando Peças</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Meta Sub-row: LGPD & Workshop Notice -->
+              <div
+                class="pt-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-low p-space-md rounded-lg"
+              >
+                <div
+                  class="flex items-center gap-space-sm text-label-sm font-label-sm text-on-surface-variant"
+                >
+                  <span
+                    class="material-symbols-outlined text-primary text-[20px]"
+                    >verified_user</span
+                  >
+                  <span
+                    >Conformidade LGPD: CPF
+                    <strong class="text-on-surface" id="lgpd-cpf"
+                      >***.456.789-**</strong
+                    >
+                    • Nasc: <span id="lgpd-dob">**/**/1984</span></span
+                  >
+                </div>
+                <div
+                  class="flex items-center gap-1.5 text-label-sm font-label-sm text-on-surface-variant shrink-0"
+                >
+                  <span class="material-symbols-outlined text-[16px]"
+                    >update</span
+                  >
+                  <span id="last-update-time"
+                    >Atualizado em 24/10/2026 às 15:15</span
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- Card 2: Transparency & Technical Summary Card (4 cols) -->
+            <div
+              class="lg:col-span-4 bg-primary text-on-primary rounded-xl p-space-lg shadow-sm flex flex-col justify-between"
+            >
+              <div class="flex flex-col gap-space-xs">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="text-[11px] font-bold tracking-wider uppercase text-inverse-primary"
+                    >Transparência Técnica</span
+                  >
+                  <span
+                    class="material-symbols-outlined text-[20px] text-inverse-primary"
+                    >info</span
+                  >
+                </div>
+                <h2
+                  class="font-headline-lg text-body-md font-bold text-on-primary"
+                >
+                  Relatório de Entrada
+                </h2>
+                <p
+                  class="text-label-sm font-label-sm text-surface-container-high leading-relaxed mt-1"
+                  id="entry-symptoms"
+                >
+                  "Luz de injeção acesa intermitente no painel, perda pontual de
+                  potência em aceleração e leve ruído ao acionar os freios
+                  dianteiros."
+                </p>
+              </div>
+              <div
+                class="mt-space-md pt-space-md bg-on-primary-container/20 p-space-sm rounded-lg flex items-center gap-space-sm"
+              >
+                <span
+                  class="material-symbols-outlined text-tertiary-fixed-dim text-[24px] shrink-0"
+                  >sync</span
+                >
+                <p class="text-[11px] text-white/90 leading-tight">
+                  Atualização remota sob demanda realizada diretamente pelo
+                  mecânico responsável na baia de manutenção.
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- STEPPER SECTION: RF04 Macroetapas do Veículo -->
+          <div
+            class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"
+          >
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs"
+            >
+              <div>
+                <span
+                  class="text-[11px] uppercase tracking-wider text-primary font-bold"
+                  >Acompanhamento em Tempo Real</span
+                >
+                <h2
+                  class="font-headline-lg text-body-md font-bold text-on-surface"
+                >
+                  Progresso das Macroetapas
+                </h2>
+              </div>
+              <div
+                class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1"
+              >
+                <span class="material-symbols-outlined text-[16px] text-primary"
+                  >schedule</span
+                >
+                <span
+                  >Tempo estimado de conclusão:
+                  <strong class="text-on-surface" id="eta-text"
+                    >24 a 48 horas</strong
+                  ></span
+                >
+              </div>
+            </div>
+            <!-- Stepper Component -->
+            <div class="relative w-full py-space-sm">
+              <!-- Steps Container -->
+              <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-space-md relative z-10"
+              >
+                <!-- Step 1: Em Análise -->
+                <div
+                  class="flex flex-col items-center text-center gap-space-xs"
+                  id="step-node-1"
+                >
+                  <div
+                    class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md transition-all"
+                    id="step-icon-1"
+                  >
+                    <span class="material-symbols-outlined text-[24px]"
+                      >fact_check</span
+                    >
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span
+                      class="text-label-sm font-label-sm font-bold text-on-surface"
+                      >1. Em Análise</span
+                    >
+                    <span class="text-[11px] text-on-surface-variant"
+                      >Diagnóstico & Scanner</span
+                    >
+                    <span
+                      class="text-[10px] text-primary font-medium mt-0.5"
+                      id="step-time-1"
+                      >Concluído 08:30</span
+                    >
+                  </div>
+                </div>
+                <!-- Step 2: Na Oficina -->
+                <div
+                  class="flex flex-col items-center text-center gap-space-xs"
+                  id="step-node-2"
+                >
+                  <div
+                    class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md transition-all"
+                    id="step-icon-2"
+                  >
+                    <span class="material-symbols-outlined text-[24px]"
+                      >construction</span
+                    >
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span
+                      class="text-label-sm font-label-sm font-bold text-on-surface"
+                      >2. Na Oficina</span
+                    >
+                    <span class="text-[11px] text-on-surface-variant"
+                      >Desmontagem e Reparo</span
+                    >
+                    <span
+                      class="text-[10px] text-primary font-medium mt-0.5"
+                      id="step-time-2"
+                      >Concluído 11:20</span
+                    >
+                  </div>
+                </div>
+                <!-- Step 3: Aguardando Peças -->
+                <div
+                  class="flex flex-col items-center text-center gap-space-xs"
+                  id="step-node-3"
+                >
+                  <div
+                    class="w-12 h-12 rounded-full bg-tertiary text-on-tertiary ring-4 ring-tertiary-fixed flex items-center justify-center shadow-md transition-all"
+                    id="step-icon-3"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[24px] animate-pulse"
+                      >pending</span
+                    >
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span
+                      class="text-label-sm font-label-sm font-bold text-tertiary"
+                      >3. Aguardando Peças</span
+                    >
+                    <span class="text-[11px] text-on-surface-variant"
+                      >Aprovação / Entrega</span
+                    >
+                    <span
+                      class="text-[10px] text-tertiary font-bold mt-0.5"
+                      id="step-time-3"
+                      >Etapa Ativa</span
+                    >
+                  </div>
+                </div>
+                <!-- Step 4: Pronto para Retirada -->
+                <div
+                  class="flex flex-col items-center text-center gap-space-xs opacity-50"
+                  id="step-node-4"
+                >
+                  <div
+                    class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-all"
+                    id="step-icon-4"
+                  >
+                    <span class="material-symbols-outlined text-[24px]"
+                      >task_alt</span
+                    >
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span
+                      class="text-label-sm font-label-sm font-bold text-on-surface-variant"
+                      >4. Retirada</span
+                    >
+                    <span class="text-[11px] text-on-surface-variant"
+                      >Testes & Higienização</span
+                    >
+                    <span
+                      class="text-[10px] text-on-surface-variant mt-0.5"
+                      id="step-time-4"
+                      >Pendente</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- RF06: DECISÃO DE FALTA DE PEÇAS & ESCOLHA DO CLIENTE -->
+          <div
+            class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-md relative overflow-hidden"
+            id="section-parts-decision"
+          >
+            <!-- Top Color Accent Bar -->
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-tertiary"></div>
+            <div class="flex flex-col gap-space-md pt-space-xs">
+              <!-- Header of Decision Card -->
+              <div
+                class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm"
+              >
+                <div class="flex items-start gap-space-sm">
+                  <div
+                    class="w-10 h-10 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[24px]"
+                      >priority_high</span
+                    >
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-space-xs flex-wrap">
+                      <h3
+                        class="font-headline-lg text-body-md font-bold text-on-surface"
+                      >
+                        Decisão Requerida: Pendência de Peças
+                      </h3>
+                      <span
+                        class="px-2 py-0.5 rounded text-[11px] font-bold bg-tertiary text-on-tertiary uppercase"
+                        >Ação do Cliente</span
+                      >
+                    </div>
+                    <p
+                      class="font-body-md text-label-sm font-label-sm text-on-surface-variant mt-0.5"
+                    >
+                      Para prosseguir com a montagem e liberação do veículo,
+                      escolha como deseja proceder com as peças diagnosticadas.
+                    </p>
+                  </div>
+                </div>
+                <!-- Current Choice Badge -->
+                <div
+                  class="self-start md:self-auto px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-label-sm font-label-sm flex items-center gap-2"
+                  id="parts-choice-badge"
+                >
+                  <span
+                    class="material-symbols-outlined text-[18px] text-tertiary"
+                    >help</span
+                  >
+                  <span>Aguardando sua definição</span>
+                </div>
+              </div>
+              <!-- Parts Breakdown Card -->
+              <div
+                class="bg-surface-container-low rounded-lg p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md"
+              >
+                <div class="flex items-start gap-space-sm">
+                  <span
+                    class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5"
+                    >inventory_2</span
+                  >
+                  <div>
+                    <div
+                      class="text-label-sm font-label-sm font-bold text-on-surface"
+                      id="part-item-title"
+                    >
+                      1x Sensor de Oxigênio (Sonda Lambda) Banco 1 Denso + Jogo
+                      de Pastilhas Cerâmica Bosch
+                    </div>
+                    <div class="text-[12px] text-on-surface-variant mt-0.5">
+                      Especificação original de fábrica com garantia estendida
+                      de 90 dias da oficina mecânica parceira.
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-col md:items-end shrink-0">
+                  <span
+                    class="text-[11px] uppercase tracking-wider text-on-surface-variant font-medium"
+                    >Orçamento Estimado das Peças</span
+                  >
+                  <span
+                    class="font-headline-lg text-body-md font-bold text-tertiary"
+                    id="part-item-price"
+                    >R$ 960,00</span
+                  >
+                </div>
+              </div>
+              <!-- RF06 Interactive Action Buttons -->
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-space-md pt-space-xs"
+              >
+                <!-- Option A: Autorizar Oficina -->
+                <button
+                  class="group p-space-md rounded-xl bg-surface-container-high hover:bg-secondary-fixed/50 text-left transition-all flex flex-col justify-between gap-space-sm shadow-sm hover:shadow"
+                  id="btn-choice-workshop"
+                  onclick="setPartsDecision('workshop')"
+                  type="button"
+                >
+                  <div class="flex items-center justify-between w-full">
+                    <div
+                      class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center"
+                    >
+                      <span class="material-symbols-outlined text-[20px]"
+                        >shopping_cart_checkout</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-primary text-[22px] hidden"
+                      id="check-workshop"
+                      >check_circle</span
+                    >
+                  </div>
+                  <div>
+                    <div
+                      class="font-headline-lg text-label-sm font-label-sm font-bold text-on-surface group-hover:text-primary transition-colors"
+                    >
+                      Opção A: Autorizar Oficina a Comprar
+                    </div>
+                    <p class="text-[12px] text-on-surface-variant mt-0.5">
+                      A oficina adquire as peças com fornecedores credenciados,
+                      agiliza a entrega em até 4 horas e inclui no acerto final.
+                    </p>
+                  </div>
+                  <div
+                    class="text-label-sm font-label-sm text-primary font-bold flex items-center gap-1 mt-1"
+                  >
+                    <span>Selecionar esta opção</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform"
+                      >arrow_forward</span
+                    >
+                  </div>
+                </button>
+                <!-- Option B: Cliente Irá Comprar -->
+                <button
+                  class="group p-space-md rounded-xl bg-surface-container-high hover:bg-secondary-fixed/50 text-left transition-all flex flex-col justify-between gap-space-sm shadow-sm hover:shadow"
+                  id="btn-choice-client"
+                  onclick="setPartsDecision('client')"
+                  type="button"
+                >
+                  <div class="flex items-center justify-between w-full">
+                    <div
+                      class="w-9 h-9 rounded-lg bg-secondary text-on-secondary flex items-center justify-center"
+                    >
+                      <span class="material-symbols-outlined text-[20px]"
+                        >person_search</span
+                      >
+                    </div>
+                    <span
+                      class="material-symbols-outlined text-primary text-[22px] hidden"
+                      id="check-client"
+                      >check_circle</span
+                    >
+                  </div>
+                  <div>
+                    <div
+                      class="font-headline-lg text-label-sm font-label-sm font-bold text-on-surface group-hover:text-primary transition-colors"
+                    >
+                      Opção B: O Próprio Cliente Irá Comprar
+                    </div>
+                    <p class="text-[12px] text-on-surface-variant mt-0.5">
+                      Você compra e entrega os componentes na recepção da
+                      oficina. Apenas a mão de obra técnica será cobrada.
+                    </p>
+                  </div>
+                  <div
+                    class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1 mt-1"
+                  >
+                    <span>Selecionar esta opção</span>
+                    <span
+                      class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform"
+                      >arrow_forward</span
+                    >
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- BOTTOM ROW: Financial Card & Maintenance Timeline (RF05) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Financial Summary (5 cols) -->
+            <div
+              class="lg:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-space-md"
+            >
+              <div class="flex flex-col gap-space-sm">
+                <div class="flex items-center justify-between">
+                  <span
+                    class="text-[11px] font-bold uppercase tracking-wider text-primary"
+                    >Detalhamento Financeiro</span
+                  >
+                  <span
+                    class="material-symbols-outlined text-[20px] text-on-surface-variant"
+                    >receipt_long</span
+                  >
+                </div>
+                <h3
+                  class="font-headline-lg text-body-md font-bold text-on-surface"
+                >
+                  Valores Informativos
+                </h3>
+                <p class="text-[12px] text-on-surface-variant">
+                  Demonstrativo em tempo real conforme as autorizações
+                  registradas pelo cliente.
+                </p>
+                <!-- Pricing Items -->
+                <div class="flex flex-col gap-space-sm mt-space-sm">
+                  <div
+                    class="flex items-center justify-between py-1 text-label-sm font-label-sm"
+                  >
+                    <span
+                      class="text-on-surface-variant flex items-center gap-1"
+                    >
+                      <span class="material-symbols-outlined text-[16px]"
+                        >handyman</span
+                      >
+                      Mão de Obra e Diagnóstico
+                    </span>
+                    <span class="font-semibold text-on-surface" id="price-labor"
+                      >R$ 380,00</span
+                    >
+                  </div>
+                  <div
+                    class="flex items-center justify-between py-1 text-label-sm font-label-sm"
+                  >
+                    <span
+                      class="text-on-surface-variant flex items-center gap-1"
+                    >
+                      <span class="material-symbols-outlined text-[16px]"
+                        >tune</span
+                      >
+                      Peças Fornecidas pela Oficina
+                    </span>
+                    <span class="font-semibold text-on-surface" id="price-parts"
+                      >R$ 0,00</span
+                    >
+                  </div>
+                  <div
+                    class="flex items-center justify-between py-1 text-label-sm font-label-sm"
+                  >
+                    <span
+                      class="text-on-surface-variant flex items-center gap-1"
+                    >
+                      <span class="material-symbols-outlined text-[16px]"
+                        >local_car_wash</span
+                      >
+                      Check-up de Cortesia & Ducha
+                    </span>
+                    <span class="font-semibold text-primary">Incluso</span>
+                  </div>
+                  <div
+                    class="mt-space-xs pt-space-sm bg-surface-container-low p-space-md rounded-lg flex items-center justify-between"
+                  >
+                    <div class="flex flex-col">
+                      <span
+                        class="text-[11px] uppercase tracking-wider text-on-surface-variant font-bold"
+                        >Total Informativo</span
+                      >
+                      <span class="text-[11px] text-on-surface-variant"
+                        >Sem acréscimos surpresa</span
+                      >
+                    </div>
+                    <span
+                      class="font-headline-lg text-headline-lg font-bold text-primary"
+                      id="price-total"
+                      >R$ 380,00</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                class="flex items-start gap-space-xs text-[11px] text-on-surface-variant bg-surface-container-high/40 p-space-sm rounded"
+              >
+                <span
+                  class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5"
+                  >verified</span
+                >
+                <span
+                  >Valores informativos para simples conferência. O pagamento
+                  definitivo e emissão de NFe ocorrem apenas no ato da retirada
+                  do veículo.</span
+                >
+              </div>
+            </div>
+            <!-- Execution Log & History RF05 (7 cols) -->
+            <div
+              class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <span
+                    class="text-[11px] uppercase tracking-wider text-primary font-bold"
+                    >Diário de Bordo Técnico</span
+                  >
+                  <h3
+                    class="font-headline-lg text-body-md font-bold text-on-surface"
+                  >
+                    Histórico de Manutenções (RF05)
+                  </h3>
+                </div>
+                <span
+                  class="material-symbols-outlined text-on-surface-variant text-[20px]"
+                  >history</span
+                >
+              </div>
+              <!-- Vertical Timeline List -->
+              <div
+                class="flex flex-col gap-space-md relative pl-6 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-highest"
+                id="timeline-events-container"
+              >
+                <!-- Event 1 -->
+                <div class="relative flex items-start gap-space-sm">
+                  <div
+                    class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary-fixed shrink-0"
+                  ></div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-space-xs">
+                      <span
+                        class="text-label-sm font-label-sm font-bold text-on-surface"
+                        >Inspeção e Diagnóstico Concluídos</span
+                      >
+                      <span class="text-[11px] text-on-surface-variant"
+                        >Hoje, 15:15</span
+                      >
+                    </div>
+                    <p
+                      class="text-label-sm font-label-sm text-on-surface-variant mt-0.5"
+                    >
+                      Falha identificada no aquecedor do sensor de oxigênio
+                      banco 1 via scanner OBD-II (código P0135). Solicitação de
+                      peças gerada no sistema.
+                    </p>
+                  </div>
+                </div>
+                <!-- Event 2 -->
+                <div class="relative flex items-start gap-space-sm">
+                  <div
+                    class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-primary ring-4 ring-primary-fixed shrink-0"
+                  ></div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-space-xs">
+                      <span
+                        class="text-label-sm font-label-sm font-bold text-on-surface"
+                        >Elevação no Box 03 & Análise de Suspensão</span
+                      >
+                      <span class="text-[11px] text-on-surface-variant"
+                        >Hoje, 11:20</span
+                      >
+                    </div>
+                    <p
+                      class="text-label-sm font-label-sm text-on-surface-variant mt-0.5"
+                    >
+                      Veículo posicionado no elevador automotivo para
+                      conferência do conjunto de freios dianteiros e folga de
+                      pivôs. Pastilhas com 20% de vida útil restante.
+                    </p>
+                  </div>
+                </div>
+                <!-- Event 3 -->
+                <div class="relative flex items-start gap-space-sm">
+                  <div
+                    class="absolute -left-6 top-1 w-3.5 h-3.5 rounded-full bg-secondary ring-4 ring-secondary-fixed shrink-0"
+                  ></div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-space-xs">
+                      <span
+                        class="text-label-sm font-label-sm font-bold text-on-surface"
+                        >Recepção do Veículo e Check-in Técnico</span
+                      >
+                      <span class="text-[11px] text-on-surface-variant"
+                        >Hoje, 08:30</span
+                      >
+                    </div>
+                    <p
+                      class="text-label-sm font-label-sm text-on-surface-variant mt-0.5"
+                    >
+                      Entrada registrada, conferência de nível de combustível
+                      (1/2 tanque), quilometragem (42.150 km) e pertences do
+                      proprietário catalogados.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Workshop Contact & Safe Help -->
+          <div
+            class="w-full bg-surface-container-low rounded-xl p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md"
+          >
+            <div class="flex items-center gap-space-md">
+              <div
+                class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0"
+              >
+                <span class="material-symbols-outlined text-[20px]"
+                  >support_agent</span
+                >
+              </div>
+              <div>
+                <h4
+                  class="font-headline-lg text-label-sm font-label-sm font-bold text-on-surface"
+                >
+                  Precisa de esclarecimentos sobre seu orçamento ou prazo?
+                </h4>
+                <p class="text-[12px] text-on-surface-variant">
+                  Nossa equipe técnica atende das 08h às 18h de segunda a sexta.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-space-sm shrink-0">
+              <a
+                class="px-4 py-2 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface text-label-sm font-label-sm font-medium transition-colors shadow-sm flex items-center gap-1.5"
+                href="mailto:contatosascoa@gmail.com"
+              >
+                <span class="material-symbols-outlined text-[16px]">mail</span>
+                <span>Falar com Técnico</span>
+              </a>
+              <a
+                class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-label-sm font-label-sm font-medium transition-colors shadow-sm flex items-center gap-1.5"
+                href="painel.html"
+              >
+                <span class="material-symbols-outlined text-[16px]">lock</span>
+                <span>Acesso Oficina</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Interactive Client-side Script -->
+        <script src="status.js"></script>
+      </div>
+    </main>
+    <footer
+      class="w-full bg-secondary-fixed/20 shadow-[0_-1px_6px_rgba(0,0,0,0.03)] py-space-lg"
+    >
+      <div
+        class="w-full px-gutter max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-md text-label-sm font-label-sm text-on-surface-variant"
+      >
+        <div
+          class="flex flex-col sm:flex-row items-center gap-space-xs text-center md:text-left"
+        >
+          <span>Plataforma SASCOA • © 2026 SASCOA.</span
+          ><span>Todos os direitos reservados.</span>
+        </div>
+        <div class="flex items-center flex-wrap justify-center gap-space-md">
+          <a
+            class="hover:text-primary transition-colors flex items-center gap-1"
+            href="mailto:contatosascoa@gmail.com"
+            ><span class="material-symbols-outlined text-[16px]">mail</span
+            >contatosascoa@gmail.com</a
+          ><a
+            class="hover:text-primary transition-colors"
+            data-path="termos-de-uso"
+            href="#"
+            >Termos de Uso</a
+          ><a
+            class="hover:text-primary transition-colors"
+            data-path="politica-de-privacidade"
+            href="#"
+            >Política de Privacidade (LGPD)</a
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
