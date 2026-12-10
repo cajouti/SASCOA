@@ -1,133 +1,27 @@
-// BANCO DE DADOS UNIFICADO SASCOA (MongoDB Atlas / FastAPI mock via localStorage - Alinhado com painel.js)
-const DB_KEY = 'SASCOA_OS_DATABASE';
+// CONFIGURAÇÃO DA API SASCOA (Troque pela URL do Render quando publicar)
+const API_BASE_URL = 'https://sascoa-api.onrender.com';
 
-const DEFAULT_VEHICLES = [
-  {
-    id: 'abc1d23',
-    plate: 'ABC1D23',
-    model: 'Honda Civic EXL 2.0 (2021)',
-    owner: 'Carlos Eduardo Silva',
-    cpf: '123.456.789-00',
-    dob: '1985-06-15',
-    os: '2026-089',
-    status: 'pecas',
-    partsMissing: true,
-    partsVal: '1.850,00',
-    partsDesc: 'Amortecedores diant. Cofap + Kit batente',
-    ownerChoice: 'Cliente autorizou: Oficina Compra',
-    laborVal: '650,00',
-    totalVal: 'R$ 2.500,00',
-    idleAlert: 'Parado há 4h 35min nesta etapa',
-    isIdleCritical: true,
-    timeline: [
-      { time: 'Hoje 10:30', text: 'Desmontagem da suspensão dianteira concluída; aguardando entrega das peças pelo distribuidor.' },
-      { time: 'Hoje 09:15', text: 'Orçamento de amortecedores aprovado formalmente pelo cliente online.' },
-      { time: 'Ontem 16:40', text: 'Entrada no pátio e checklist de vistoria inicial realizado.' }
-    ]
-  },
-  {
-    id: 'bra2e19',
-    plate: 'BRA2E19',
-    model: 'Volkswagen T-Cross 1.4 TSI (2023)',
-    owner: 'Mariana Gonçalves',
-    cpf: '987.654.321-99',
-    dob: '1992-03-22',
-    os: '2026-092',
-    status: 'oficina',
-    partsMissing: false,
-    partsVal: '420,00',
-    partsDesc: 'Filtros (óleo/ar) + Óleo 5W30 Sintético',
-    ownerChoice: 'Cliente autorizou: Oficina Compra',
-    laborVal: '280,00',
-    totalVal: 'R$ 700,00',
-    idleAlert: 'Em execução há 1h 45min',
-    isIdleCritical: false,
-    timeline: [
-      { time: 'Hoje 14:00', text: 'Drenagem de óleo e troca dos filtros iniciada pelo mecânico Renato.' },
-      { time: 'Hoje 13:10', text: 'Veículo posicionado no Elevador #03 para revisão periódica dos 30.000 km.' }
-    ]
-  },
-  {
-    id: 'jks4f55',
-    plate: 'JKS4F55',
-    model: 'Jeep Compass Longitude (2022)',
-    owner: 'Roberto Almeida',
-    cpf: '333.444.555-66',
-    dob: '1979-11-04',
-    os: '2026-085',
-    status: 'pronto',
-    partsMissing: false,
-    partsVal: '0,00',
-    partsDesc: 'Pastilhas de cerâmica trazidas na caixa',
-    ownerChoice: 'Cliente escolheu: Próprio Cliente Compra',
-    laborVal: '380,00',
-    totalVal: 'R$ 380,00',
-    idleAlert: 'Finalizado há 30min',
-    isIdleCritical: false,
-    timeline: [
-      { time: 'Hoje 15:15', text: 'Higienização final, lavagem técnica e posicionamento na baia de saída.' },
-      { time: 'Hoje 13:40', text: 'Substituição das pastilhas e sangria do fluido de freio DOT 4 finalizada com teste de rodagem.' }
-    ]
-  },
-  {
-    id: 'rts9a88',
-    plate: 'RTS9A88',
-    model: 'Toyota Corolla Altis Hybrid (2022)',
-    owner: 'Juliana Paes Fontes',
-    cpf: '111.222.333-44',
-    dob: '1988-09-12',
-    os: '2026-095',
-    status: 'analise',
-    partsMissing: true,
-    partsVal: '960,00',
-    partsDesc: 'Sensor de oxigênio banco 1 original Denso',
-    ownerChoice: 'Aguardando resposta do cliente',
-    laborVal: '450,00',
-    totalVal: 'R$ 1.410,00',
-    idleAlert: 'Parado há 5h 10min nesta etapa',
-    isIdleCritical: true,
-    timeline: [
-      { time: 'Hoje 09:30', text: 'Scanner automotivo acusou falha intermitente na sonda lambda primária.' },
-      { time: 'Hoje 08:20', text: 'Recepção do veículo e abertura de chamado com relato de luz de injeção acesa.' }
-    ]
-  }
-];
 
-function getDatabase() {
-  try {
-    const raw = localStorage.getItem(DB_KEY);
-    if (!raw) {
-      localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_VEHICLES));
-      return DEFAULT_VEHICLES;
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_VEHICLES));
-      return DEFAULT_VEHICLES;
-    }
-    // Garante que pelo menos as 4 placas canônicas existam
-    const hasAbc = parsed.some(v => (v.plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === 'ABC1D23');
-    if (!hasAbc) {
-      localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_VEHICLES));
-      return DEFAULT_VEHICLES;
-    }
-    return parsed;
-  } catch (err) {
-    console.error("Erro ao ler localStorage SASCOA:", err);
-    return DEFAULT_VEHICLES;
-  }
+// Converte o documento vindo do MongoDB Atlas (main.py) para o formato esperado pela UI da Tela 1
+function mapApiVehicleToUI(doc) {
+  if (!doc) return null;
+  const prop = doc.proprietário || doc.proprietario || {};
+  const veic = doc.veículo || doc.veiculo || {};
+  const nomeCompleto = `${prop.nome || ''} ${prop.sobrenome || ''}`.trim() || 'Proprietário não informado';
+  const modeloCompleto = `${veic.marca || ''} ${veic.modelo || ''} ${veic.ano ? `(${veic.ano})` : ''}`.trim() || 'Veículo cadastrado';
+
+  return {
+    id: (doc.placa || '').toLowerCase(),
+    plate: (doc.placa || '').toUpperCase(),
+    model: modeloCompleto,
+    owner: nomeCompleto,
+    os: doc.os || doc.placa || 'S/N',
+    status: (doc.status_real || '').toLowerCase(),
+    stageLabel: doc.status_real || 'Em Atendimento',
+    idleAlert: doc.descrição_resumida || doc.descricao_resumida || 'Acompanhamento ativo no pátio'
+  };
 }
 
-function saveDatabase(vehicles) {
-  try {
-    localStorage.setItem(DB_KEY, JSON.stringify(vehicles));
-  } catch (err) {
-    console.error("Erro ao salvar localStorage SASCOA:", err);
-  }
-}
-
-// Inicializar banco garantindo que exista
-getDatabase();
 
 // Lógica de UI e Interação
 document.addEventListener('DOMContentLoaded', () => {
@@ -163,11 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const scanSuccessPill = document.getElementById('scan-success-pill');
   const scanSuccessText = document.getElementById('scan-success-text');
 
-  // Botões de Simulação Rápida (4 veículos sincronizados)
-  const btnSimAbc = document.getElementById('btn-sim-abc');
-  const btnSimBra = document.getElementById('btn-sim-bra');
-  const btnSimJks = document.getElementById('btn-sim-jks');
-  const btnSimRts = document.getElementById('btn-sim-rts');
   const inputQrManual = document.getElementById('input-qr-code-manual');
   const btnSubmitQrCode = document.getElementById('btn-submit-scanner-code');
 
@@ -200,25 +89,36 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentFacingMode = 'environment';
   let matchedVehicle = null;
 
-  // Função Toast Personalizada
   function showToast(message, isError = false) {
-    if (!scanToast) return;
-    toastMsg.textContent = message;
-    if (isError) {
-      toastIconWrapper.className = 'w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
-      toastIcon.textContent = 'warning';
-    } else {
-      toastIconWrapper.className = 'w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
-      toastIcon.textContent = 'check';
-    }
-    scanToast.classList.remove('hidden', 'scale-95');
-    scanToast.classList.add('scale-100');
-    setTimeout(() => {
-      scanToast.classList.add('scale-95');
-      setTimeout(() => scanToast.classList.add('hidden'), 220);
-    }, 3800);
+  const toast = document.getElementById('toast-notification');
+  const toastMessage = document.getElementById('toast-message');
+  const toastIconWrapper = document.getElementById('toast-icon-wrapper');
+  const toastIcon = document.getElementById('toast-icon');
+
+  // Se o elemento visual do Toast não existir no HTML, apenas mostra no console sem travar a busca!
+  if (!toast || !toastMessage) {
+    console.log(isError ? `[ERRO] ${message}` : `[INFO] ${message}`);
+    return;
   }
 
+  toastMessage.textContent = message;
+
+  if (toastIconWrapper) {
+    toastIconWrapper.className = isError
+      ? 'w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0'
+      : 'w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+  }
+
+  if (toastIcon) {
+    toastIcon.textContent = isError ? 'error' : 'check_circle';
+  }
+
+  toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+  clearTimeout(window.toastTimeout);
+  window.toastTimeout = setTimeout(() => {
+    toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+  }, 3500);
+}
   // Beep sonoro sutil
   function playBeep() {
     try {
@@ -251,22 +151,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Localizar veículo no Banco Unificado
-  function findVehicleByPlateOrOS(query) {
-    if (!query) return null;
-    const clean = query.toUpperCase().replace(/[^A-Z0-9-]/g, '').trim();
-    const cleanSimple = clean.replace(/-/g, '');
-    const db = getDatabase();
-    
-    return db.find(v => {
-      const vPlate = (v.plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const vOs = (v.os || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return vPlate === cleanSimple || vOs === cleanSimple || (v.os && v.os.toUpperCase() === clean);
-    }) || null;
-  }
+  // Consulta real no MongoDB Atlas via FastAPI (GET /veiculos/{placa})
+async function fetchVehicleFromAPI(plateQuery) {
+  const clean = (plateQuery || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!clean) return null;
 
-  // Consulta por Placa com feedback e redirecionamento
-  function handlePlateSearch() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/veiculos/${encodeURIComponent(clean)}`);
+    if (response.status === 404) {
+      return null; // Placa realmente não existe no MongoDB Atlas
+    }
+    if (!response.ok) {
+      throw new Error(`Erro HTTP ${response.status}`);
+    }
+    const doc = await response.json();
+    return mapApiVehicleToUI(doc);
+  } catch (err) {
+    console.error('Erro ao consultar API SASCOA:', err);
+    return null; // Retorna null para indicar falha na consulta
+  }
+}
+
+   // Consulta por Placa conectada ao MongoDB Atlas
+  async function handlePlateSearch() {
     const rawVal = input.value.trim();
     const cleanPlate = rawVal.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
@@ -281,23 +188,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const vehicle = findVehicleByPlateOrOS(cleanPlate);
+    searchBtn.disabled = true;
+    showToast(`Consultando placa ${cleanPlate} no banco SASCOA...`);
+
+    const vehicle = await fetchVehicleFromAPI(cleanPlate);
+    searchBtn.disabled = false;
 
     if (vehicle) {
       matchedVehicle = vehicle;
       feedbackBadge.textContent = vehicle.plate;
       feedbackModel.textContent = vehicle.model;
       feedbackService.textContent = `O.S.: #${vehicle.os} • Proprietário: ${vehicle.owner}`;
-      
-      const stageMap = {
-        'analise': 'Em Análise Técnica',
-        'oficina': 'Na Oficina (Em Execução)',
-        'pecas': 'Aguardando Peças / Aprovação',
-        'pronto': 'Pronto para Retirada'
-      };
-      const stageText = stageMap[vehicle.status] || 'Em Atendimento';
-      feedbackStage.textContent = `Etapa atual: ${stageText} • ${vehicle.idleAlert || 'Em atendimento'}`;
-      
+      feedbackStage.textContent = `Etapa atual: ${vehicle.stageLabel} • ${vehicle.idleAlert}`;
+
       feedbackBox.classList.remove('hidden');
       feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
@@ -307,9 +210,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 850);
     } else {
       feedbackBox.classList.add('hidden');
-      showToast(`Placa ${cleanPlate} não foi localizada no pátio ativo. Escolha ABC1D23, BRA2E19, JKS4F55 ou RTS9A88.`, true);
+      showToast(`Placa ${cleanPlate} não foi localizada no banco de dados SASCOA.`, true);
     }
-  }
+  } 
 
   // Disparar busca no botão e na tecla Enter
   searchBtn.addEventListener('click', handlePlateSearch);
@@ -476,8 +379,8 @@ document.addEventListener('DOMContentLoaded', () => {
     stopCamera();
   }
 
-  // Execução de Leitura com Sucesso (Câmera ou Simulação)
-  function handleScanSuccess(codeOrPlate) {
+  // Execução de Leitura QR Code conectada ao MongoDB Atlas
+  async function handleScanSuccess(codeOrPlate) {
     playBeep();
     if (scanFlash) {
       scanFlash.classList.remove('opacity-0', 'animate-flash');
@@ -485,25 +388,24 @@ document.addEventListener('DOMContentLoaded', () => {
       scanFlash.classList.add('animate-flash');
     }
 
-    const vehicle = findVehicleByPlateOrOS(codeOrPlate) || getDatabase()[0];
-    const displayPlate = vehicle ? vehicle.plate : codeOrPlate.toUpperCase();
+    const cleanCode = (codeOrPlate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const vehicle = await fetchVehicleFromAPI(cleanCode);
+    const displayPlate = vehicle ? vehicle.plate : cleanCode;
 
     if (scanSuccessPill) {
-      scanSuccessText.textContent = `QR Code Identificado: ${displayPlate} (${vehicle ? vehicle.model : ''})`;
+      scanSuccessText.textContent = `QR Code Identificado: ${displayPlate} ${vehicle ? `(${vehicle.model})` : ''}`;
       scanSuccessPill.classList.remove('hidden');
     }
 
     setTimeout(() => {
       closeQrModal();
       input.value = displayPlate;
-      showToast(`Placa ${displayPlate} identificada via QR Code! Carregando dados...`);
-      setTimeout(() => {
-        if (vehicle) {
-          redirectToStatus(vehicle);
-        } else {
-          handlePlateSearch();
-        }
-      }, 700);
+      if (vehicle) {
+        showToast(`Placa ${displayPlate} identificada via QR Code! Carregando dados...`);
+        setTimeout(() => redirectToStatus(vehicle), 700);
+      } else {
+        showToast(`Placa ${displayPlate} não encontrada no MongoDB Atlas.`, true);
+      }
     }, 600);
   }
 
@@ -529,20 +431,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const selected = db[Math.floor(Math.random() * db.length)] || db[0];
       handleScanSuccess(selected.plate);
     });
-  }
-
-  // Botões de Simulação Rápida vinculados aos 4 veículos de painel.js
-  if (btnSimAbc) {
-    btnSimAbc.addEventListener('click', () => handleScanSuccess('ABC1D23'));
-  }
-  if (btnSimBra) {
-    btnSimBra.addEventListener('click', () => handleScanSuccess('BRA2E19'));
-  }
-  if (btnSimJks) {
-    btnSimJks.addEventListener('click', () => handleScanSuccess('JKS4F55'));
-  }
-  if (btnSimRts) {
-    btnSimRts.addEventListener('click', () => handleScanSuccess('RTS9A88'));
   }
 
   if (btnSubmitQrCode && inputQrManual) {

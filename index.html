@@ -242,68 +242,14 @@
                       class="w-full bg-transparent text-center text-[34px] md:text-[42px] font-black tracking-[0.25em] placeholder:text-slate-300 focus:outline-none uppercase selection:bg-primary-container selection:text-white text-slate-400"
                       id="vehicle-plate-input"
                       maxlength="8"
-                      placeholder="ABC1D23"
+                      placeholder="---"
                       spellcheck="false"
                       type="text"
-                      value="ABC1D23"
+                      value="---"
                     />
                   </div>
                 </div>
-                <!-- Sugestões Rápidas do Pátio Ativo (Sincronizado com os 4 veículos) -->
-                <div
-                  class="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 px-1 gap-1"
-                >
-                  <span>Placas ativas no pátio:</span>
-                  <div class="flex flex-wrap gap-1.5 font-mono font-semibold">
-                    <button
-                      class="text-primary hover:underline hover:text-primary-container cursor-pointer"
-                      onclick="
-                        document.getElementById('vehicle-plate-input').value =
-                          'ABC1D23';
-                        document.getElementById('vehicle-plate-input').focus();
-                      "
-                      type="button"
-                    >
-                      ABC1D23
-                    </button>
-                    <span>•</span>
-                    <button
-                      class="text-primary hover:underline hover:text-primary-container cursor-pointer"
-                      onclick="
-                        document.getElementById('vehicle-plate-input').value =
-                          'BRA2E19';
-                        document.getElementById('vehicle-plate-input').focus();
-                      "
-                      type="button"
-                    >
-                      BRA2E19
-                    </button>
-                    <span>•</span>
-                    <button
-                      class="text-primary hover:underline hover:text-primary-container cursor-pointer"
-                      onclick="
-                        document.getElementById('vehicle-plate-input').value =
-                          'JKS4F55';
-                        document.getElementById('vehicle-plate-input').focus();
-                      "
-                      type="button"
-                    >
-                      JKS4F55
-                    </button>
-                    <span>•</span>
-                    <button
-                      class="text-primary hover:underline hover:text-primary-container cursor-pointer"
-                      onclick="
-                        document.getElementById('vehicle-plate-input').value =
-                          'RTS9A88';
-                        document.getElementById('vehicle-plate-input').focus();
-                      "
-                      type="button"
-                    >
-                      RTS9A88
-                    </button>
-                  </div>
-                </div>
+                
                 <!-- Primary Submit Action -->
                 <button
                   class="w-full flex items-center justify-center gap-2 bg-primary-container hover:bg-primary text-white font-semibold text-base py-3.5 px-6 rounded-xl shadow-md shadow-blue-500/20 transition-all duration-300 hover:shadow-[0_0_20px_rgba(37,99,235,0.65)] hover:scale-[1.01] hover:brightness-105 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container group cursor-pointer"
@@ -417,7 +363,7 @@
                   <span
                     class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-primary border border-blue-200 font-mono"
                     id="feedback-plate-badge"
-                    >ABC1D23</span
+                    >---</span
                   >
                 </div>
                 <div class="flex flex-col gap-1.5 text-xs text-slate-700">
@@ -425,13 +371,14 @@
                     class="font-bold text-slate-900 text-sm"
                     id="feedback-model"
                   >
-                    Honda Civic EXL 2.0 (2021)
+                    ---
                   </p>
                   <p class="text-slate-600" id="feedback-service">
-                    O.S.: #2026-089 • Cliente: Carlos Eduardo Silva
+                    ---
+                    Proprietário: ---
                   </p>
                   <p class="text-slate-500" id="feedback-stage">
-                    Etapa atual: Aguardando Peças
+                    Etapa atual: ---
                   </p>
                 </div>
                 <div class="pt-2 flex gap-2">
@@ -664,7 +611,7 @@
     </div>
     <!-- MODAL: Escaneador de QR Code com Suporte Amplo a Webcams & Celulares + Testes Reais Sincronizados com painel.js -->
     <div
-      class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-none flex items-center justify-center p-3 sm:p-4 hidden"
+      class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-none items-center justify-center p-3 sm:p-4 hidden"
       id="modal-qr-scanner"
     >
       <div
@@ -764,7 +711,7 @@
           ></video>
           <!-- Fallback / No-Permission / Loading placeholder com Diagnóstico Claro -->
           <div
-            class="absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-4 bg-slate-900/95 hidden"
+            class="absolute inset-0 z-10 flex-col items-center justify-center text-center p-4 bg-slate-900/95 hidden"
             id="camera-fallback-screen"
           >
             <span
@@ -835,7 +782,7 @@
           ></div>
           <!-- Banner de Sucesso em tempo real quando detectado -->
           <div
-            class="absolute bottom-3 left-3 right-3 bg-emerald-600/95 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow-lg flex items-center justify-center gap-1.5 z-20 hidden"
+            class="absolute bottom-3 left-3 right-3 bg-emerald-600/95 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow-lg items-center justify-center gap-1.5 z-20 hidden"
             id="scan-success-pill"
           >
             <span class="material-symbols-outlined text-sm">check_circle</span>
@@ -854,82 +801,7 @@
             >
             <span>Capturar / Identificar Placa</span>
           </button>
-          <!-- Botões de Teste Rápidos com os 4 Veículos Reais do Banco SASCOA -->
-          <div class="flex flex-col gap-1 mt-1">
-            <span class="text-[11px] font-semibold text-slate-500"
-              >Ou selecione uma etiqueta de teste rápido:</span
-            >
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                class="p-2 bg-blue-50/80 hover:bg-blue-100 text-slate-800 border border-blue-200 rounded-lg text-left transition-colors cursor-pointer"
-                id="btn-sim-abc"
-                type="button"
-              >
-                <div
-                  class="text-[10px] text-primary font-bold uppercase tracking-wider"
-                >
-                  O.S. #2026-089
-                </div>
-                <div class="text-xs font-mono font-black text-slate-900">
-                  ABC1D23
-                </div>
-                <div class="text-[10px] text-slate-500 truncate">
-                  Honda Civic EXL 2.0
-                </div>
-              </button>
-              <button
-                class="p-2 bg-blue-50/80 hover:bg-blue-100 text-slate-800 border border-blue-200 rounded-lg text-left transition-colors cursor-pointer"
-                id="btn-sim-bra"
-                type="button"
-              >
-                <div
-                  class="text-[10px] text-primary font-bold uppercase tracking-wider"
-                >
-                  O.S. #2026-092
-                </div>
-                <div class="text-xs font-mono font-black text-slate-900">
-                  BRA2E19
-                </div>
-                <div class="text-[10px] text-slate-500 truncate">
-                  VW T-Cross 1.4 TSI
-                </div>
-              </button>
-              <button
-                class="p-2 bg-blue-50/80 hover:bg-blue-100 text-slate-800 border border-blue-200 rounded-lg text-left transition-colors cursor-pointer"
-                id="btn-sim-jks"
-                type="button"
-              >
-                <div
-                  class="text-[10px] text-primary font-bold uppercase tracking-wider"
-                >
-                  O.S. #2026-085
-                </div>
-                <div class="text-xs font-mono font-black text-slate-900">
-                  JKS4F55
-                </div>
-                <div class="text-[10px] text-slate-500 truncate">
-                  Jeep Compass
-                </div>
-              </button>
-              <button
-                class="p-2 bg-blue-50/80 hover:bg-blue-100 text-slate-800 border border-blue-200 rounded-lg text-left transition-colors cursor-pointer"
-                id="btn-sim-rts"
-                type="button"
-              >
-                <div
-                  class="text-[10px] text-primary font-bold uppercase tracking-wider"
-                >
-                  O.S. #2026-095
-                </div>
-                <div class="text-xs font-mono font-black text-slate-900">
-                  RTS9A88
-                </div>
-                <div class="text-[10px] text-slate-500 truncate">
-                  Corolla Hybrid
-                </div>
-              </button>
-            </div>
-          </div>
+          
           <!-- Input Manual para Código da O.S. ou Simulação -->
           <div class="flex flex-col gap-1.5 mt-1">
             <label
@@ -959,7 +831,7 @@
     </div>
     <!-- Modal: Sobre o Projeto -->
     <div
-      class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4 hidden"
       id="modal-about"
     >
       <div
@@ -1031,7 +903,7 @@
     </div>
     <!-- Modal: Política de Privacidade (LGPD) -->
     <div
-      class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden"
+      class="fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4 hidden"
       id="modal-privacy"
     >
       <div
