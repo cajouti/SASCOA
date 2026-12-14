@@ -1,7 +1,8 @@
  // CONFIGURAÇÃO DE MICROSSERVIÇOS SASCOA
 // Futuramente, troque TELA3_API_URL pela URL do seu microsserviço Java Spring Boot (ex: 'http://localhost:8082')
 const PYTHON_API_URL = 'https://sascoa-api.onrender.com';
-const TELA3_API_URL = PYTHON_API_URL; // Backup ativo em Python
+const JAVA_API_URL = 'https://sascoa-jax.onrender.com';
+const TELA3_API_URL = JAVA_API_URL; // Tela 3 ativo em Java
 
 let VEHICLES_STATE = [];
 let ADMIN_PIN_SESSION = sessionStorage.getItem('sascoa_admin_pin') || '';
